@@ -62,6 +62,20 @@ def _is_rate_limit_exception(exc: Exception) -> bool:
     return "429" in msg or "rate limit" in msg or "resource_exhausted" in msg or "quota" in msg
 
 
+def _extract_message_text(msg: Any) -> str:
+    """Extract plain text from LangChain AIMessage string or block-list content."""
+    content = getattr(msg, "content", msg)
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and "text" in item:
+                parts.append(str(item["text"]))
+        return "\n".join(p for p in parts if p).strip()
+    return str(content)
+
+
 class LLMClient:
     """Provider-agnostic LLM client with backoff retries, 429 handling, cache, and offline fallback."""
 
@@ -172,7 +186,7 @@ class LLMClient:
                     structured = llm.with_structured_output(schema_cls)
                     return structured.invoke(prompt)
                 msg = llm.invoke(prompt)
-                return getattr(msg, "content", str(msg))
+                return _extract_message_text(msg)
             except Exception as exc:
                 last_exc = exc
                 if attempt < attempts - 1:

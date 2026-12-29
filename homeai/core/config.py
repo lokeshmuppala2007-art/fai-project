@@ -19,7 +19,7 @@ class AppSettings:
     llm_provider: str = "offline"
     google_api_key: str = ""
     openai_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     openai_model: str = "gpt-4o-mini"
     seed: int = 42
     flagship_pack: str = "finance"
@@ -42,7 +42,7 @@ def load_settings(env_path: Path | None = None) -> AppSettings:
         llm_provider=provider,
         google_api_key=os.getenv("GOOGLE_API_KEY", "").strip(),
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
-        gemini_model=os.getenv("HOMEMIND_GEMINI_MODEL", "gemini-2.5-flash").strip(),
+        gemini_model=os.getenv("HOMEMIND_GEMINI_MODEL", "gemini-3.5-flash-lite").strip(),
         openai_model=os.getenv("HOMEMIND_OPENAI_MODEL", "gpt-4o-mini").strip(),
         seed=int(os.getenv("HOMEMIND_SEED", "42")),
         flagship_pack=os.getenv("HOMEMIND_FLAGSHIP_PACK", "finance").strip().lower(),

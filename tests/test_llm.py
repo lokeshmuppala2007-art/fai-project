@@ -4,7 +4,7 @@ from homeai.core.config import AppSettings
 from homeai.core.explanation import ExplanationStore
 from homeai.core.types import ALLOWED_INTENTS, HomeCommand
 from homeai.llm.command_parser import CommandParser
-from homeai.llm.llm_client import LLMClient, RateLimitError
+from homeai.llm.llm_client import LLMClient, RateLimitError, _extract_message_text
 from homeai.llm.nlg import GroundedExplainer
 from homeai.llm.offline_parser import parse_command_offline, sanitize_user_text
 
@@ -82,3 +82,11 @@ def test_command_parser_and_grounded_nlg_offline():
     text = explainer.explain(trace)
     assert "Kitchen Light" in text
     assert "approve" in text.lower()
+
+
+def test_extract_message_text_handles_block_lists():
+    class FakeMsg:
+        content = [{"type": "text", "text": "Kitchen light turned on.", "extras": {"sig": "x"}}]
+
+    assert _extract_message_text(FakeMsg()) == "Kitchen light turned on."
+    assert _extract_message_text("plain text") == "plain text"
