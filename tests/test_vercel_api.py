@@ -94,3 +94,32 @@ def test_vercel_modules_and_all_demo_steps():
         d = client.post(f"/api/demo/{idx}", json={"session_id": "t3", "seed": 42, "ops": []})
         assert d.status_code == 200
         assert "title" in d.json()["output"]
+
+
+def test_vercel_rewrite_path_restoration():
+    # Simulate Vercel rewrite /api/:path* -> /api/index?__path=/api/:path*
+    h = client.get("/api/index?__path=/api/health")
+    assert h.status_code == 200
+    assert h.json()["status"] == "ok"
+
+    st = client.post("/api/index?__path=/api/state", json={"session_id": "rw1", "seed": 42, "ops": []})
+    assert st.status_code == 200
+    assert st.json()["snapshot"]["tick"] == 0
+
+    dm = client.post("/api/index?__path=/api/demo/0", json={"session_id": "rw1", "seed": 42, "ops": []})
+    assert dm.status_code == 200
+    assert "title" in dm.json()["output"]
+
+    # Simulate header fallback when rewrite strips query params
+    hdr = client.post(
+        "/api/index",
+        headers={"X-HomeMind-Path": "/api/state"},
+        json={"session_id": "rw2", "seed": 42, "ops": []},
+    )
+    assert hdr.status_code == 200
+    assert hdr.json()["snapshot"]["tick"] == 0
+
+    # Direct /api/index hit returns health
+    idx = client.get("/api/index")
+    assert idx.status_code == 200
+    assert idx.json()["status"] == "ok"

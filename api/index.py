@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import sys
 from typing import Any
+from urllib.parse import parse_qsl, urlencode
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
@@ -313,9 +314,49 @@ def build_snapshot(orch: HomeMindOrchestrator) -> dict[str, Any]:
     }
 
 
+class _VercelPathRestoreMiddleware:
+    """Restore original /api/* route path when Vercel rewrites /api/:path* -> /api/index."""
+
+    def __init__(self, inner: Any) -> None:
+        self.app = inner
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") == "http":
+            path = scope.get("path", "")
+            qs_bytes = scope.get("query_string", b"")
+            params = parse_qsl(qs_bytes.decode("latin-1"), keep_blank_values=True)
+            restored: str | None = None
+            kept_params: list[tuple[str, str]] = []
+            for k, v in params:
+                if k == "__path" and restored is None:
+                    restored = v
+                else:
+                    kept_params.append((k, v))
+
+            if restored and ":path" in restored:
+                restored = None
+
+            if not restored and path in {"", "/", "/api", "/api/index"}:
+                for hk, hv in scope.get("headers") or []:
+                    if hk.lower() == b"x-homemind-path":
+                        restored = hv.decode("latin-1")
+                        break
+
+            if restored and (path in {"", "/", "/api", "/api/index"} or restored != path):
+                clean_path = "/" + restored.lstrip("/")
+                scope = dict(scope)
+                scope["path"] = clean_path
+                scope["raw_path"] = clean_path.encode("latin-1")
+                scope["query_string"] = urlencode(kept_params).encode("latin-1")
+        await self.app(scope, receive, send)
+
+
 app = FastAPI(title="HomeMind AI Assistant", version="1.0.0", redirect_slashes=False)
+app.add_middleware(_VercelPathRestoreMiddleware)
 
 
+@app.get("/api", include_in_schema=False)
+@app.get("/api/index", include_in_schema=False)
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     orch = sessions.get_orchestrator("health", 42, [])

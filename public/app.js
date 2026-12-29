@@ -28,7 +28,10 @@ function esc(val) {
 async function apiPost(path, body = {}) {
   const res = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-HomeMind-Path": path,
+    },
     body: JSON.stringify({
       session_id: state.sessionId,
       seed: state.seed,
