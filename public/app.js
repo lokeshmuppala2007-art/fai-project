@@ -90,6 +90,9 @@ function renderFloorplanSVG(snapshot, overlayAlgo = null) {
   const parts = [`<svg class="floorplan-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`];
 
   // Rooms
+  const gasRooms = new Set((snapshot.active_events && snapshot.active_events.gas_leak_rooms) || []);
+  const smokeRooms = new Set((snapshot.active_events && snapshot.active_events.smoke_rooms) || []);
+  const fireRooms = new Set((snapshot.active_events && snapshot.active_events.fire_rooms) || []);
   for (const [rname, spec] of Object.entries(g.rooms)) {
     const [x0, x1] = spec.x_range;
     const [y0, y1] = spec.y_range;
@@ -97,9 +100,20 @@ function renderFloorplanSVG(snapshot, overlayAlgo = null) {
     const ry = pad + y0 * cell;
     const rw = (x1 - x0 + 1) * cell;
     const rh = (y1 - y0 + 1) * cell;
+    const hasHazard = fireRooms.has(rname) || gasRooms.has(rname) || smokeRooms.has(rname);
     const fill = ROOM_COLORS[rname] || "#1e293b";
-    parts.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${fill}" stroke="#334155" stroke-width="1" />`);
+    const strokeCol = fireRooms.has(rname) ? "#ef4444" : gasRooms.has(rname) || smokeRooms.has(rname) ? "#f59e0b" : "#334155";
+    const strokeW = hasHazard ? 2.5 : 1;
+    parts.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${fill}" stroke="${strokeCol}" stroke-width="${strokeW}" />`);
+    const tags = [];
+    if (fireRooms.has(rname)) tags.push("FIRE");
+    if (gasRooms.has(rname)) tags.push("GAS");
+    if (smokeRooms.has(rname)) tags.push("SMOKE");
+    const tagHtml = tags.length
+      ? `<text x="${rx + rw / 2}" y="${ry + 16}" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">⚠ ${esc(tags.join(" · "))}</text>`
+      : "";
     parts.push(
+      tagHtml +
       `<text x="${rx + rw / 2}" y="${ry + rh / 2 - 4}" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">${esc(rname)}</text>` +
       `<text x="${rx + rw / 2}" y="${ry + rh / 2 + 12}" fill="#94a3b8" font-size="10" text-anchor="middle">${spec.temp_c.toFixed(1)}°C</text>`
     );
@@ -233,6 +247,26 @@ function renderSnapshot() {
   document.getElementById("metric-power").textContent = `${s.total_power_watts.toFixed(0)} W`;
   document.getElementById("metric-bill").textContent = `Rs. ${s.cumulative_cost_rs.toFixed(2)}`;
   document.getElementById("floorplan-subtitle").textContent = `Tick ${s.tick} · ${s.sim_time_str}`;
+
+  const ae = s.active_events || {};
+  const hazardsList = [];
+  if ((ae.gas_leak_rooms || []).length) hazardsList.push(`Gas Leak: ${ae.gas_leak_rooms.join(", ")}`);
+  if ((ae.smoke_rooms || []).length) hazardsList.push(`Smoke: ${ae.smoke_rooms.join(", ")}`);
+  if ((ae.fire_rooms || []).length) hazardsList.push(`Fire: ${ae.fire_rooms.join(", ")}`);
+  if (ae.intruder_detected) hazardsList.push("Intruder Detected");
+  if (ae.power_outage) hazardsList.push("Power Outage");
+  if (ae.elderly_fall_id) hazardsList.push(`Elderly Fall (${ae.elderly_fall_id})`);
+  if (ae.heat_wave) hazardsList.push("Heat Wave");
+  const hazardStrip = document.getElementById("active-hazards-strip");
+  if (hazardStrip) {
+    if (hazardsList.length) {
+      hazardStrip.className = "hazards-strip hazards-active";
+      hazardStrip.textContent = `Active Hazards / Events: ${hazardsList.join(" | ")}`;
+    } else {
+      hazardStrip.className = "hazards-strip hazards-clear";
+      hazardStrip.textContent = "Active Hazards: None";
+    }
+  }
 
   document.getElementById("floorplan-container").innerHTML = renderFloorplanSVG(s);
 

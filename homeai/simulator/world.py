@@ -298,7 +298,15 @@ class SmartHomeSimulator:
         if event_type in {None, "elderly_fall"}:
             for occ in self.occupants.occupants.values():
                 occ.fall_detected = False
+        if event_type in {None, "heat_wave"}:
+            self.thermal.heat_wave_offset_c = 0.0
         return self.events.clear(event_type)
+
+    def refresh_percept(self, messages: list[str] | None = None) -> Percept:
+        """Rebuild the current Percept without advancing the simulation clock."""
+        percept = self._build_percept(messages=messages)
+        self._last_percept = percept
+        return percept
 
     def set_door_state(self, door_id: str, state: str) -> bool:
         if door_id not in self.doors:

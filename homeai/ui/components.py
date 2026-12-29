@@ -72,11 +72,21 @@ def render_live_floorplan(orch: HomeMindOrchestrator) -> plt.Figure:
             ax.scatter([dx], [dy], marker="^", s=70, color="#f59e0b", edgecolors="#78350f", zorder=4)
 
     # Room labels
+    ev_act = sim.events.active
     for rname, spec in sim.layout["rooms"].items():
         cx = (spec["x_range"][0] + spec["x_range"][1]) / 2.0
         cy = (spec["y_range"][0] + spec["y_range"][1]) / 2.0
         t = sim.thermal.room_temps.get(rname, 24.0)
-        ax.text(cx, cy, f"{rname}\n{t:.1f}C", ha="center", va="center", fontsize=7, fontweight="bold", color="#0f172a", alpha=0.8)
+        tags = []
+        if rname in ev_act.fire_rooms:
+            tags.append("FIRE")
+        if rname in ev_act.gas_leak_rooms:
+            tags.append("GAS")
+        if rname in ev_act.smoke_rooms:
+            tags.append("SMOKE")
+        label = f"{rname}\n{t:.1f}C" + (f"\n[{'/'.join(tags)}]" if tags else "")
+        col = "#991b1b" if tags else "#0f172a"
+        ax.text(cx, cy, label, ha="center", va="center", fontsize=7, fontweight="bold", color=col, alpha=0.9 if tags else 0.8)
 
     ax.set_xticks(range(sim.width))
     ax.set_yticks(range(sim.height))

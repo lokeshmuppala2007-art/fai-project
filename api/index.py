@@ -128,12 +128,12 @@ class _SessionCache:
             ev = str(op.get("event_type", "gas_leak"))
             room = str(op.get("room", "Kitchen"))
             msg = sim.trigger_event(ev, room)
-            orch.core.current_percept = sim.step()[0]
+            orch.core.current_percept = sim.refresh_percept(messages=[msg])
             return {"message": msg}
 
         if kind == "clear_events":
             msg = sim.clear_event(None)
-            orch.core.current_percept = sim.step()[0]
+            orch.core.current_percept = sim.refresh_percept(messages=[msg])
             return {"message": msg}
 
         if kind == "chat":
@@ -162,7 +162,7 @@ class _SessionCache:
                 user_confirmed=confirmed,
             )
             results, trace = orch.core.evaluate_and_execute([cand], trigger="web_device_control")
-            orch.core.current_percept = sim._build_percept()
+            orch.core.current_percept = sim.refresh_percept()
             return {"results": results, "trace": trace}
 
         if kind == "scenario_d":

@@ -29,12 +29,13 @@ def test_vercel_state_tick_and_event_lifecycle():
     assert data1["snapshot"]["tick"] == 2
     assert len(data1["ops"]) == 1
 
-    # Trigger and clear hazard event
+    # Trigger and clear hazard event without advancing simulation clock
     ev = client.post(
         "/api/event",
         json={"session_id": "t1", "seed": 42, "ops": data1["ops"], "action": "trigger", "event_type": "gas_leak", "room": "Kitchen"},
     )
     assert ev.status_code == 200
+    assert ev.json()["snapshot"]["tick"] == 2
     assert "Kitchen" in ev.json()["snapshot"]["active_events"]["gas_leak_rooms"]
 
     clr = client.post(
@@ -42,7 +43,9 @@ def test_vercel_state_tick_and_event_lifecycle():
         json={"session_id": "t1", "seed": 42, "ops": ev.json()["ops"], "action": "clear_all"},
     )
     assert clr.status_code == 200
+    assert clr.json()["snapshot"]["tick"] == 2
     assert clr.json()["snapshot"]["active_events"]["gas_leak_rooms"] == []
+    assert clr.json()["snapshot"]["active_events"]["blocked_cells"] == []
 
 
 def test_vercel_chat_safety_gate_and_cold_start_replay():
