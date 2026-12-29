@@ -26,8 +26,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="dashboard">1. Live Dashboard</button>
     <button class="tab" data-tab="assistant">2. Assistant Chat &amp; Safety</button>
-    <button class="tab" data-tab="ailab">3. AI Lab &amp; 8-Step Demo</button>
-    <button class="tab" data-tab="audit">4. Audit &amp; Reasoning Traces</button>
+    <button class="tab" data-tab="audit">3. Audit &amp; Reasoning Traces</button>
   </nav>
 
   <div id="banner-area"></div>
@@ -178,60 +177,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: AI LAB & 8-STEP DEMO -->
-    <section id="tab-ailab" class="tab-panel">
-      <div class="lab-grid">
-        <div class="card">
-          <div class="card-header">
-            <h2>Modules II &amp; III — Search Comparison</h2>
-            <span class="chip">BFS · DFS · UCS · A*</span>
-          </div>
-          <div class="toolbar-group">
-            <select id="sel-search-mode" class="select">
-              <option value="navigation">Navigate Robot to Room</option>
-              <option value="evacuation">Emergency Evacuation (Nearest Exit)</option>
-            </select>
-            <select id="sel-search-room" class="select">
-              <option value="Kitchen">Kitchen</option>
-              <option value="Living Room">Living Room</option>
-              <option value="Bedroom 1">Bedroom 1</option>
-              <option value="Bedroom 2">Bedroom 2</option>
-              <option value="Bathroom">Bathroom</option>
-              <option value="Balcony/Garden">Balcony/Garden</option>
-            </select>
-            <button class="btn btn-primary" id="btn-run-search">Compare Algorithms</button>
-          </div>
-          <div id="search-results" class="lab-output">Click "Compare Algorithms" to benchmark BFS, DFS, UCS, and A* on the live floor plan.</div>
-          <div id="search-preview-map" class="floorplan-wrap"></div>
-        </div>
-
-        <div class="stack">
-          <div class="card">
-            <div class="card-header">
-              <h2>Module IV &amp; Scenarios D / E</h2>
-              <span class="chip">CSP · Healthcare · RL</span>
-            </div>
-            <div class="toolbar-group">
-              <button class="btn btn-secondary" id="btn-run-csp">Run Appliance CSP</button>
-              <button class="btn btn-warn" id="btn-run-scen-d">Scenario D: Elderly Fall</button>
-              <button class="btn btn-secondary" id="btn-run-scen-e">Scenario E: Weekly Retrain</button>
-            </div>
-            <div id="module-extra-output" class="lab-output">Run an optimization or end-to-end scenario above to view outputs.</div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2>8-Step Guided 5-Minute Viva Demo</h2>
-              <span class="chip">Section 16</span>
-            </div>
-            <div id="demo-buttons" class="demo-buttons"></div>
-            <div id="demo-output" class="lab-output">Select any step above to execute it live.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: AUDIT & REASONING TRACES -->
+    <!-- TAB 3: AUDIT & REASONING TRACES -->
     <section id="tab-audit" class="tab-panel">
       <div class="dashboard-split">
         <div class="card">

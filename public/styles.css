@@ -256,8 +256,7 @@ input[type="text"] {
   font-weight: 700;
 }
 
-.dashboard-split,
-.lab-grid {
+.dashboard-split {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 1rem;
@@ -390,8 +389,7 @@ th {
   flex: 1;
 }
 
-.chat-output,
-.lab-output {
+.chat-output {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -402,12 +400,6 @@ th {
 
 .empty-state {
   color: var(--muted);
-}
-
-.demo-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 0.45rem;
 }
 
 pre {
@@ -489,8 +481,7 @@ pre {
 }
 
 @media (max-width: 960px) {
-  .dashboard-split,
-  .lab-grid {
+  .dashboard-split {
     grid-template-columns: 1fr;
   }
 }

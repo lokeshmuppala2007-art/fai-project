@@ -16,6 +16,8 @@ def test_vercel_health_and_static_index():
     home = client.get("/")
     assert home.status_code == 200
     assert "HomeMind AI" in home.text
+    assert "AI Lab" not in home.text
+    assert "8-Step" not in home.text
 
 
 def test_vercel_state_tick_and_event_lifecycle():

@@ -3,8 +3,6 @@ const state = {
   seed: 42,
   ops: [],
   snapshot: null,
-  lastSearch: null,
-  selectedAlgoIndex: 3, // A*
 };
 
 const ROOM_COLORS = {
@@ -79,7 +77,7 @@ function showBanner(kind, message, confirmCallback = null) {
   area.appendChild(div);
 }
 
-function renderFloorplanSVG(snapshot, overlayAlgo = null) {
+function renderFloorplanSVG(snapshot) {
   if (!snapshot || !snapshot.grid) return "";
   const g = snapshot.grid;
   const cell = 52;
@@ -132,17 +130,6 @@ function renderFloorplanSVG(snapshot, overlayAlgo = null) {
     parts.push(`<line x1="${pad}" y1="${gy}" x2="${pad + g.width * cell}" y2="${gy}" stroke="rgba(148,163,184,0.12)" stroke-width="1" />`);
     if (y < g.height) {
       parts.push(`<text x="${pad - 8}" y="${gy + cell / 2 + 3}" fill="#64748b" font-size="10" text-anchor="end">${y}</text>`);
-    }
-  }
-
-  // Optional search overlay
-  if (overlayAlgo) {
-    for (const [ex, ey] of overlayAlgo.explored || []) {
-      parts.push(`<rect x="${pad + ex * cell + 3}" y="${pad + ey * cell + 3}" width="${cell - 6}" height="${cell - 6}" rx="4" fill="rgba(56,189,248,0.28)" />`);
-    }
-    const pts = (overlayAlgo.path || []).map(([px, py]) => `${pad + px * cell + cell / 2},${pad + py * cell + cell / 2}`).join(" ");
-    if (pts) {
-      parts.push(`<polyline points="${pts}" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />`);
     }
   }
 
@@ -344,19 +331,6 @@ function renderSnapshot() {
         )
         .join("")
     : '<p class="empty-state">No reasoning traces recorded yet. Step a tick or send a chat command.</p>';
-
-  // Demo buttons (once)
-  const demoWrap = document.getElementById("demo-buttons");
-  if (!demoWrap.hasChildNodes() && s.demo_steps) {
-    for (const step of s.demo_steps) {
-      const b = document.createElement("button");
-      b.className = "btn btn-secondary btn-sm";
-      b.textContent = `${step.label}: ${step.title.slice(0, 26)}...`;
-      b.title = step.title;
-      b.onclick = () => runDemoStep(step.index);
-      demoWrap.appendChild(b);
-    }
-  }
 }
 
 async function sendChat(text, userConfirmed = false) {
@@ -400,70 +374,6 @@ async function sendChat(text, userConfirmed = false) {
     }
   } catch (err) {
     outEl.innerHTML = `<span class="badge badge-danger">Error</span> ${esc(err.message)}`;
-  }
-}
-
-async function runSearch() {
-  const mode = document.getElementById("sel-search-mode").value;
-  const targetRoom = document.getElementById("sel-search-room").value;
-  const out = document.getElementById("search-results");
-  out.innerHTML = "Running BFS, DFS, UCS, and A*...";
-  try {
-    const data = await apiPost("/api/modules/search", { mode, target_room: targetRoom });
-    state.lastSearch = data;
-    state.selectedAlgoIndex = data.algorithms.length - 1;
-    renderSearchResults();
-  } catch (err) {
-    out.innerHTML = `<span class="badge badge-danger">Error</span> ${esc(err.message)}`;
-  }
-}
-
-function renderSearchResults() {
-  const data = state.lastSearch;
-  if (!data) return;
-  const out = document.getElementById("search-results");
-  const rowsHtml = data.algorithms
-    .map(
-      (a, idx) => `<tr class="algo-row" data-idx="${idx}" style="cursor:pointer;${idx === state.selectedAlgoIndex ? "background:rgba(6,182,212,0.14);" : ""}">
-        <td><strong>${esc(a.algorithm)}</strong></td>
-        <td>${a.found ? "Yes" : "No"}</td>
-        <td>${a.steps}</td>
-        <td>${a.path_cost}</td>
-        <td>${a.nodes_expanded}</td>
-        <td>${a.runtime_ms} ms</td>
-      </tr>`
-    )
-    .join("");
-  out.innerHTML = `
-    <p style="margin-top:0">Click any row to overlay explored cells &amp; path on the grid:</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Algorithm</th><th>Found</th><th>Steps</th><th>Cost</th><th>Expanded</th><th>Time</th></tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-  `;
-  out.querySelectorAll(".algo-row").forEach((tr) => {
-    tr.onclick = () => {
-      state.selectedAlgoIndex = Number(tr.dataset.idx);
-      renderSearchResults();
-    };
-  });
-  document.getElementById("search-preview-map").innerHTML = renderFloorplanSVG(
-    state.snapshot,
-    data.algorithms[state.selectedAlgoIndex]
-  );
-}
-
-async function runDemoStep(idx) {
-  const out = document.getElementById("demo-output");
-  out.innerHTML = `Executing Step ${idx + 1}...`;
-  try {
-    const data = await apiPost(`/api/demo/${idx}`);
-    renderSnapshot();
-    out.innerHTML = `<strong>${esc(data.output.module)} — ${esc(data.output.title)}</strong><pre>${esc(JSON.stringify(data.output, null, 2))}</pre>`;
-  } catch (err) {
-    out.innerHTML = `<span class="badge badge-danger">Error</span> ${esc(err.message)}`;
   }
 }
 
@@ -518,31 +428,6 @@ async function init() {
       sendChat(btn.dataset.prompt, false);
     };
   });
-
-  document.getElementById("btn-run-search").onclick = runSearch;
-
-  document.getElementById("btn-run-csp").onclick = async () => {
-    const out = document.getElementById("module-extra-output");
-    out.innerHTML = "Solving Appliance Scheduling CSP...";
-    const data = await apiPost("/api/modules/csp");
-    out.innerHTML = `<strong>Module IV Appliance CSP Schedule</strong><pre>${esc(JSON.stringify(data, null, 2))}</pre>`;
-  };
-
-  document.getElementById("btn-run-scen-d").onclick = async () => {
-    const out = document.getElementById("module-extra-output");
-    out.innerHTML = "Running Scenario D (Elderly Fall + Safety Gate)...";
-    const data = await apiPost("/api/modules/scenario_d", { pre_authorized: false, user_confirmed: false });
-    renderSnapshot();
-    out.innerHTML = `<strong>Scenario D Output</strong><pre>${esc(JSON.stringify(data.result, null, 2))}</pre>`;
-  };
-
-  document.getElementById("btn-run-scen-e").onclick = async () => {
-    const out = document.getElementById("module-extra-output");
-    out.innerHTML = "Running Scenario E (Weekly Retraining & RL Evaluation)...";
-    const data = await apiPost("/api/modules/scenario_e");
-    renderSnapshot();
-    out.innerHTML = `<strong>Scenario E Output</strong><pre>${esc(JSON.stringify(data.result, null, 2))}</pre>`;
-  };
 
   try {
     await apiPost("/api/state");
