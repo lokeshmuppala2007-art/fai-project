@@ -1,0 +1,20 @@
+currency: INR
+symbol: "Rs."
+grid_max_load_watts: 4500
+
+# 24-hour Time-of-Use tariff (hour 0..23)
+# off_peak: 00-05, 22-23 -> 4.0 Rs/kWh
+# normal:   06-16, 21    -> 7.0 Rs/kWh
+# peak:     17-20        -> 11.0 Rs/kWh
+bands:
+  off_peak:
+    rate_per_kwh: 4.0
+    hours: [0, 1, 2, 3, 4, 5, 22, 23]
+  normal:
+    rate_per_kwh: 7.0
+    hours: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21]
+  peak:
+    rate_per_kwh: 11.0
+    hours: [17, 18, 19, 20]
+
+quiet_hours: [23, 0, 1, 2, 3, 4, 5]

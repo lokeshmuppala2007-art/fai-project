@@ -1,0 +1,134 @@
+name: HomeMind Smart Home
+grid:
+  width: 12
+  height: 10
+  robot_start: [2, 2]
+
+rooms:
+  Living Room:
+    x_range: [0, 4]
+    y_range: [0, 3]
+    floor_cost: 1.0
+    room_type: living
+  Kitchen:
+    x_range: [6, 11]
+    y_range: [0, 3]
+    floor_cost: 1.0
+    room_type: kitchen
+  Hallway:
+    x_range: [0, 8]
+    y_range: [5, 5]
+    floor_cost: 1.0
+    room_type: corridor
+  Bedroom 1:
+    x_range: [0, 2]
+    y_range: [7, 9]
+    floor_cost: 1.2
+    room_type: bedroom
+  Bathroom:
+    x_range: [4, 5]
+    y_range: [7, 9]
+    floor_cost: 1.5
+    room_type: bathroom
+  Bedroom 2:
+    x_range: [7, 8]
+    y_range: [7, 9]
+    floor_cost: 1.2
+    room_type: bedroom
+  Balcony/Garden:
+    x_range: [10, 11]
+    y_range: [5, 9]
+    floor_cost: 2.0
+    room_type: outdoor
+
+walls:
+  # Vertical wall between Living Room and Kitchen (door at [5, 2])
+  - [5, 0]
+  - [5, 1]
+  - [5, 3]
+  # Horizontal wall row y=4 (doors at [2, 4] and [8, 4])
+  - [0, 4]
+  - [1, 4]
+  - [3, 4]
+  - [4, 4]
+  - [5, 4]
+  - [6, 4]
+  - [7, 4]
+  - [9, 4]
+  - [10, 4]
+  - [11, 4]
+  # Horizontal wall row y=6 (doors at [1, 6], [4, 6], [7, 6])
+  - [0, 6]
+  - [2, 6]
+  - [3, 6]
+  - [5, 6]
+  - [6, 6]
+  - [8, 6]
+  - [9, 6]
+  # Vertical walls between Bedroom 1, Bathroom, Bedroom 2, Balcony/Garden
+  - [3, 7]
+  - [3, 8]
+  - [3, 9]
+  - [6, 7]
+  - [6, 8]
+  - [6, 9]
+  - [9, 7]
+  - [9, 8]
+  - [9, 9]
+
+doors:
+  door_living_kitchen:
+    pos: [5, 2]
+    rooms: [Living Room, Kitchen]
+    state: open
+    lockable: false
+  door_living_hall:
+    pos: [2, 4]
+    rooms: [Living Room, Hallway]
+    state: open
+    lockable: false
+  door_kitchen_hall:
+    pos: [8, 4]
+    rooms: [Kitchen, Hallway]
+    state: open
+    lockable: false
+  door_hall_bed1:
+    pos: [1, 6]
+    rooms: [Hallway, Bedroom 1]
+    state: open
+    lockable: true
+  door_hall_bath:
+    pos: [4, 6]
+    rooms: [Hallway, Bathroom]
+    state: closed
+    lockable: true
+  door_hall_bed2:
+    pos: [7, 6]
+    rooms: [Hallway, Bedroom 2]
+    state: open
+    lockable: true
+  door_hall_garden:
+    pos: [9, 5]
+    rooms: [Hallway, Balcony/Garden]
+    state: closed
+    lockable: true
+
+exits:
+  - id: front_exit
+    name: Front Entrance
+    pos: [0, 5]
+    room: Hallway
+  - id: garden_exit
+    name: Garden Gate
+    pos: [11, 9]
+    room: Balcony/Garden
+  - id: service_exit
+    name: Kitchen Service Door
+    pos: [11, 1]
+    room: Kitchen
+
+obstacles:
+  - [1, 1]   # Sofa/coffee table in Living Room
+  - [7, 1]   # Kitchen island
+  - [1, 8]   # Bed in Bedroom 1
+  - [8, 8]   # Bed in Bedroom 2

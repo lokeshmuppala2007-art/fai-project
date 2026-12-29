@@ -1,0 +1,95 @@
+occupants:
+  - id: asha
+    name: Asha
+    role: adult
+    preferred_temp_c: 23.0
+    consent_tracking: true
+    consent_analytics: true
+    routine:
+      wake_hour: 7
+      leave_hour: 9
+      return_hour: 18
+      sleep_hour: 23
+
+  - id: ravi
+    name: Ravi
+    role: adult
+    preferred_temp_c: 21.5
+    consent_tracking: true
+    consent_analytics: true
+    routine:
+      wake_hour: 6
+      leave_hour: 8
+      return_hour: 19
+      sleep_hour: 22
+
+  - id: meera
+    name: Meera
+    role: elderly
+    preferred_temp_c: 24.5
+    consent_tracking: true
+    consent_analytics: true
+    wearable_equipped: true
+    routine:
+      wake_hour: 6
+      leave_hour: null
+      return_hour: null
+      sleep_hour: 21
+
+routines:
+  good_night:
+    description: Prepare the home for sleep while conserving energy.
+    actions:
+      - {device: blinds_living, action: close}
+      - {device: blinds_bed1, action: close}
+      - {device: light_living, action: turn_off}
+      - {device: light_kitchen, action: turn_off}
+      - {device: light_hall, action: dim, brightness: 15}
+      - {device: tv_living, action: turn_off}
+      - {device: front_door_lock, action: lock}
+      - {device: garden_door_lock, action: lock}
+      - {device: ac_living, action: set_temp, setpoint_c: 25.0}
+      - {device: alarm_siren, action: arm}
+
+  leaving_home:
+    description: Secure the house and turn off non-essential loads when everyone departs.
+    actions:
+      - {device: light_living, action: turn_off}
+      - {device: light_kitchen, action: turn_off}
+      - {device: light_bed1, action: turn_off}
+      - {device: light_bed2, action: turn_off}
+      - {device: light_bath, action: turn_off}
+      - {device: light_hall, action: turn_off}
+      - {device: tv_living, action: turn_off}
+      - {device: oven_stove, action: turn_off}
+      - {device: ac_living, action: turn_off}
+      - {device: front_door_lock, action: lock}
+      - {device: garden_door_lock, action: lock}
+      - {device: alarm_siren, action: arm}
+
+  movie_night:
+    description: Dim living room lights, close blinds, and turn on TV.
+    actions:
+      - {device: blinds_living, action: close}
+      - {device: light_living, action: dim, brightness: 20}
+      - {device: tv_living, action: turn_on}
+      - {device: ac_living, action: set_temp, setpoint_c: 23.0}
+
+  morning_routine:
+    description: Open blinds, disarm security, turn off night lights, set comfortable temp.
+    actions:
+      - {device: alarm_siren, action: disarm}
+      - {device: blinds_living, action: open}
+      - {device: blinds_bed1, action: open}
+      - {device: light_hall, action: turn_off}
+      - {device: light_kitchen, action: turn_on}
+      - {device: ac_living, action: set_temp, setpoint_c: 23.0}
+
+  prepare_for_guests:
+    description: Brighten living areas, unlock front door on arrival, set comfortable climate.
+    actions:
+      - {device: light_living, action: turn_on}
+      - {device: light_hall, action: turn_on}
+      - {device: blinds_living, action: open}
+      - {device: air_purifier, action: turn_on}
+      - {device: ac_living, action: set_temp, setpoint_c: 22.5}

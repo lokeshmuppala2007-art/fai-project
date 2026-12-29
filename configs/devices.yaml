@@ -1,0 +1,300 @@
+devices:
+  # Lights (dimmable)
+  - id: light_living
+    name: Living Room Smart Light
+    type: light
+    room: Living Room
+    power_watts: 18
+    risk_level: low
+    pos: [2, 1]
+    dimmable: true
+    initial_state: "off"
+    brightness: 80
+    radio_neighbors: [tv_living, ac_living, light_hall]
+
+  - id: light_kitchen
+    name: Kitchen Smart Light
+    type: light
+    room: Kitchen
+    power_watts: 20
+    risk_level: low
+    pos: [9, 2]
+    dimmable: true
+    initial_state: "off"
+    brightness: 100
+    radio_neighbors: [dishwasher, oven_stove, gas_valve, light_hall]
+
+  - id: light_bed1
+    name: Bedroom 1 Smart Light
+    type: light
+    room: Bedroom 1
+    power_watts: 12
+    risk_level: low
+    pos: [1, 7]
+    dimmable: true
+    initial_state: "off"
+    brightness: 60
+    radio_neighbors: [fan_bed1, air_purifier, light_hall]
+
+  - id: light_bed2
+    name: Bedroom 2 Smart Light
+    type: light
+    room: Bedroom 2
+    power_watts: 12
+    risk_level: low
+    pos: [7, 7]
+    dimmable: true
+    initial_state: "off"
+    brightness: 60
+    radio_neighbors: [fan_bed2, light_hall]
+
+  - id: light_bath
+    name: Bathroom Light
+    type: light
+    room: Bathroom
+    power_watts: 15
+    risk_level: low
+    pos: [4, 7]
+    dimmable: false
+    initial_state: "off"
+    brightness: 100
+    radio_neighbors: [water_heater, light_hall]
+
+  - id: light_hall
+    name: Hallway Light
+    type: light
+    room: Hallway
+    power_watts: 10
+    risk_level: low
+    pos: [4, 5]
+    dimmable: true
+    initial_state: "off"
+    brightness: 70
+    radio_neighbors: [light_living, light_kitchen, light_bed1, light_bed2, light_bath, front_door_lock]
+
+  - id: light_garden
+    name: Balcony/Garden Light
+    type: light
+    room: Balcony/Garden
+    power_watts: 16
+    risk_level: low
+    pos: [10, 6]
+    dimmable: true
+    initial_state: "off"
+    brightness: 80
+    radio_neighbors: [garden_door_lock, irrigation_valve]
+
+  # HVAC & Fans
+  - id: ac_living
+    name: Living Room HVAC / Thermostat
+    type: thermostat
+    room: Living Room
+    power_watts: 1500
+    risk_level: medium
+    pos: [4, 1]
+    initial_state: "on"
+    mode: cool
+    setpoint_c: 24.0
+    radio_neighbors: [light_living, tv_living, blinds_living]
+
+  - id: fan_bed1
+    name: Bedroom 1 Ceiling Fan
+    type: fan
+    room: Bedroom 1
+    power_watts: 55
+    risk_level: low
+    pos: [2, 8]
+    initial_state: "off"
+    speed: 2
+    radio_neighbors: [light_bed1, air_purifier]
+
+  - id: fan_bed2
+    name: Bedroom 2 Ceiling Fan
+    type: fan
+    room: Bedroom 2
+    power_watts: 55
+    risk_level: low
+    pos: [8, 7]
+    initial_state: "off"
+    speed: 2
+    radio_neighbors: [light_bed2]
+
+  - id: air_purifier
+    name: Bedroom 1 Air Purifier
+    type: air_purifier
+    room: Bedroom 1
+    power_watts: 45
+    risk_level: low
+    pos: [0, 7]
+    initial_state: "on"
+    radio_neighbors: [light_bed1, fan_bed1]
+
+  # Locks & Windows / Blinds
+  - id: front_door_lock
+    name: Front Smart Door Lock
+    type: lock
+    room: Hallway
+    power_watts: 5
+    risk_level: high
+    pos: [0, 5]
+    initial_state: "locked"
+    radio_neighbors: [light_hall, alarm_siren]
+
+  - id: garden_door_lock
+    name: Garden Smart Door Lock
+    type: lock
+    room: Balcony/Garden
+    power_watts: 5
+    risk_level: high
+    pos: [9, 5]
+    initial_state: "locked"
+    radio_neighbors: [light_garden, irrigation_valve]
+
+  - id: blinds_living
+    name: Living Room Smart Blinds
+    type: window_blinds
+    room: Living Room
+    power_watts: 15
+    risk_level: low
+    pos: [0, 1]
+    initial_state: "open"
+    radio_neighbors: [ac_living, tv_living]
+
+  - id: blinds_bed1
+    name: Bedroom 1 Smart Blinds
+    type: window_blinds
+    room: Bedroom 1
+    power_watts: 15
+    risk_level: low
+    pos: [0, 9]
+    initial_state: "open"
+    radio_neighbors: [light_bed1]
+
+  # Heavy & Kitchen Appliances
+  - id: oven_stove
+    name: Kitchen Electric Oven/Stove
+    type: stove
+    room: Kitchen
+    power_watts: 2200
+    risk_level: high
+    pos: [10, 0]
+    initial_state: "off"
+    ignition_capable: true
+    radio_neighbors: [gas_valve, smoke_alarm, light_kitchen]
+
+  - id: washing_machine
+    name: Washing Machine
+    type: appliance
+    room: Bathroom
+    power_watts: 1200
+    risk_level: medium
+    pos: [5, 9]
+    initial_state: "off"
+    cycle_hours: 1
+    radio_neighbors: [dryer, water_heater]
+
+  - id: dryer
+    name: Clothes Dryer
+    type: appliance
+    room: Bathroom
+    power_watts: 2400
+    risk_level: medium
+    pos: [5, 8]
+    initial_state: "off"
+    cycle_hours: 1
+    radio_neighbors: [washing_machine, water_heater]
+
+  - id: dishwasher
+    name: Dishwasher
+    type: appliance
+    room: Kitchen
+    power_watts: 1500
+    risk_level: low
+    pos: [9, 0]
+    initial_state: "off"
+    cycle_hours: 1
+    radio_neighbors: [light_kitchen, oven_stove]
+
+  - id: water_heater
+    name: Smart Water Heater
+    type: appliance
+    room: Bathroom
+    power_watts: 2000
+    risk_level: medium
+    pos: [4, 9]
+    initial_state: "off"
+    cycle_hours: 1
+    radio_neighbors: [light_bath, washing_machine, dryer]
+
+  - id: ev_charger
+    name: EV Charger (Balcony/Driveway)
+    type: appliance
+    room: Balcony/Garden
+    power_watts: 3300
+    risk_level: medium
+    pos: [11, 8]
+    initial_state: "off"
+    cycle_hours: 2
+    radio_neighbors: [irrigation_valve, garden_door_lock]
+
+  # Entertainment & Safety & Garden & Robot
+  - id: tv_living
+    name: Living Room Smart TV
+    type: entertainment
+    room: Living Room
+    power_watts: 140
+    risk_level: low
+    pos: [0, 2]
+    initial_state: "off"
+    radio_neighbors: [light_living, ac_living, blinds_living]
+
+  - id: smoke_alarm
+    name: Smoke & Security Alarm
+    type: alarm
+    room: Kitchen
+    power_watts: 8
+    risk_level: high
+    pos: [8, 1]
+    initial_state: "armed"
+    cannot_disable: true
+    radio_neighbors: [oven_stove, gas_valve, light_kitchen]
+
+  - id: alarm_siren
+    name: Home Security System
+    type: security_alarm
+    room: Hallway
+    power_watts: 10
+    risk_level: high
+    pos: [2, 5]
+    initial_state: "disarmed"
+    radio_neighbors: [front_door_lock, light_hall]
+
+  - id: gas_valve
+    name: Main Gas Shutoff Valve
+    type: gas_valve
+    room: Kitchen
+    power_watts: 5
+    risk_level: high
+    pos: [11, 0]
+    initial_state: "open"
+    radio_neighbors: [oven_stove, smoke_alarm, light_kitchen]
+
+  - id: irrigation_valve
+    name: Garden Irrigation Valve
+    type: irrigation
+    room: Balcony/Garden
+    power_watts: 25
+    risk_level: low
+    pos: [10, 9]
+    initial_state: "closed"
+    radio_neighbors: [light_garden, garden_door_lock, ev_charger]
+
+  - id: patrol_robot
+    name: Mobile Patrol & Vacuum Robot
+    type: robot
+    room: Living Room
+    power_watts: 60
+    risk_level: low
+    pos: [2, 2]
+    initial_state: "docked"
+    radio_neighbors: [light_living]

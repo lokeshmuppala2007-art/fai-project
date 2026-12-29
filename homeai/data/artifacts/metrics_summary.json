@@ -1,0 +1,164 @@
+{
+  "decision_tree_light": {
+    "accuracy": 0.9727,
+    "precision_macro": 0.9732,
+    "recall_macro": 0.9542,
+    "f1_macro": 0.9632,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion_matrix": [
+      [
+        598,
+        5
+      ],
+      [
+        17,
+        187
+      ]
+    ]
+  },
+  "decision_tree_ac": {
+    "accuracy": 0.9591,
+    "precision_macro": 0.9593,
+    "recall_macro": 0.9582,
+    "f1_macro": 0.9587,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion_matrix": [
+      [
+        347,
+        19
+      ],
+      [
+        14,
+        427
+      ]
+    ]
+  },
+  "naive_bayes_activity": {
+    "accuracy": 0.8401,
+    "precision_macro": 0.8623,
+    "recall_macro": 0.8861,
+    "f1_macro": 0.8667,
+    "labels": [
+      "cooking",
+      "relaxing",
+      "sleeping",
+      "watching_tv"
+    ],
+    "confusion_matrix": [
+      [
+        142,
+        15,
+        6,
+        0
+      ],
+      [
+        86,
+        282,
+        8,
+        1
+      ],
+      [
+        1,
+        11,
+        201,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        53
+      ]
+    ]
+  },
+  "linear_regression_bill": {
+    "mse": 1.4324,
+    "rmse": 1.1968,
+    "mae": 1.1022,
+    "r2": 0.7178
+  },
+  "em_log_likelihood_monotone": true,
+  "em_clusters": {
+    "0": "cooking_high_load",
+    "1": "sleeping_or_away",
+    "2": "cooking_high_load",
+    "3": "sleeping_or_away"
+  },
+  "knn_scene": {
+    "best_k": 1,
+    "accuracy": 0.8812,
+    "precision_macro": 0.8067,
+    "recall_macro": 0.8409,
+    "f1_macro": 0.8222,
+    "labels": [
+      "eco_comfort",
+      "good_night",
+      "morning_routine",
+      "movie_night"
+    ],
+    "confusion_matrix": [
+      [
+        57,
+        3,
+        1,
+        1
+      ],
+      [
+        1,
+        14,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        12,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        6
+      ]
+    ]
+  },
+  "mle_occ_kl": 0.9181,
+  "rl_thermostat": {
+    "q_learning": {
+      "Avg Daily Cost (Rs.)": 115.99,
+      "Avg Daily Energy (kWh)": 15.33,
+      "Avg Discomfort": 2.0,
+      "Comfort Hours (/24)": 23.4,
+      "Avg Daily Reward": -55.74
+    },
+    "fixed_schedule": {
+      "Avg Daily Cost (Rs.)": 138.43,
+      "Avg Daily Energy (kWh)": 18.05,
+      "Avg Discomfort": 0.45,
+      "Comfort Hours (/24)": 23.84,
+      "Avg Daily Reward": -63.2
+    },
+    "always_on": {
+      "Avg Daily Cost (Rs.)": 146.41,
+      "Avg Daily Energy (kWh)": 20.24,
+      "Avg Discomfort": 0.45,
+      "Comfort Hours (/24)": 23.84,
+      "Avg Daily Reward": -66.49
+    },
+    "reflex_rule": {
+      "Avg Daily Cost (Rs.)": 101.99,
+      "Avg Daily Energy (kWh)": 13.52,
+      "Avg Discomfort": 39.88,
+      "Comfort Hours (/24)": 18.8,
+      "Avg Daily Reward": -86.77
+    },
+    "cost_savings_vs_fixed_pct": 16.21
+  }
+}
