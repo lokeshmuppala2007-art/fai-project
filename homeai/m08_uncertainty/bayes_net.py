@@ -18,8 +18,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import matplotlib.pyplot as plt
-import networkx as nx
 import yaml
 
 from homeai.m08_uncertainty.cpt import CPT
@@ -137,6 +135,9 @@ class BayesNet:
 
 def render_bayes_net_figure(bn: BayesNet, title: str = "Bayesian Network Structure") -> plt.Figure:
     """Draw the Bayesian Network DAG using networkx and matplotlib."""
+    import matplotlib.pyplot as plt
+    import networkx as nx
+
     G = nx.DiGraph()
     for name in bn.topo_order:
         G.add_node(name)

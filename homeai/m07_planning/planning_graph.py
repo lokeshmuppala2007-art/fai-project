@@ -15,9 +15,6 @@ from __future__ import annotations
 
 from typing import Any
 
-import matplotlib.pyplot as plt
-import networkx as nx
-
 from homeai.m07_planning.strips import GroundAction, Literal, PlanningProblem
 
 
@@ -161,6 +158,9 @@ class PlanningGraph:
 
 def render_planning_graph_figure(pg: PlanningGraph, max_levels: int = 3) -> plt.Figure:
     """Visualize literal and real-action layers of a PlanningGraph."""
+    import matplotlib.pyplot as plt
+    import networkx as nx
+
     fig, ax = plt.subplots(figsize=(9, 4.5))
     G = nx.DiGraph()
     pos: dict[str, tuple[float, float]] = {}

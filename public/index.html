@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeMind AI — Explainable Smart-Home Assistant</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">HM</div>
+      <div>
+        <h1>HomeMind AI</h1>
+        <p class="subtitle">Explainable Smart-Home Agent · Modules I–X</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill" id="pill-clock">Clock: --</span>
+      <span class="pill" id="pill-tariff">Tariff: --</span>
+      <span class="pill" id="pill-llm">LLM: --</span>
+      <button class="btn btn-secondary" id="btn-reset" title="Reset simulation">Reset Home</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="dashboard">1. Live Dashboard</button>
+    <button class="tab" data-tab="assistant">2. Assistant Chat &amp; Safety</button>
+    <button class="tab" data-tab="ailab">3. AI Lab &amp; 8-Step Demo</button>
+    <button class="tab" data-tab="audit">4. Audit &amp; Reasoning Traces</button>
+  </nav>
+
+  <div id="banner-area"></div>
+
+  <main class="container">
+    <!-- TAB 1: LIVE DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="toolbar card">
+        <div class="toolbar-group">
+          <button class="btn btn-primary" id="btn-tick-1">Step +1 Tick (5 min)</button>
+          <button class="btn btn-secondary" id="btn-tick-12">Step +12 Ticks (1 hr)</button>
+        </div>
+        <div class="toolbar-group">
+          <select id="sel-event" class="select">
+            <option value="gas_leak">gas_leak</option>
+            <option value="smoke">smoke</option>
+            <option value="fire">fire</option>
+            <option value="intruder">intruder</option>
+            <option value="power_outage">power_outage</option>
+            <option value="elderly_fall">elderly_fall</option>
+            <option value="heat_wave">heat_wave</option>
+          </select>
+          <select id="sel-event-room" class="select">
+            <option value="Kitchen">Kitchen</option>
+            <option value="Living Room">Living Room</option>
+            <option value="Hallway">Hallway</option>
+            <option value="Bedroom 1">Bedroom 1</option>
+            <option value="Bathroom">Bathroom</option>
+            <option value="Bedroom 2">Bedroom 2</option>
+            <option value="Balcony/Garden">Balcony/Garden</option>
+          </select>
+          <button class="btn btn-warn" id="btn-trigger-event">Inject Event</button>
+          <button class="btn btn-secondary" id="btn-clear-events">Clear Hazards</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Outdoor Temp</span>
+          <strong class="metric-value" id="metric-outdoor">-- °C</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Living Room Temp</span>
+          <strong class="metric-value" id="metric-living">-- °C</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Total Power Draw</span>
+          <strong class="metric-value" id="metric-power">-- W</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Cumulative Bill</span>
+          <strong class="metric-value" id="metric-bill">Rs. 0.00</strong>
+        </div>
+      </div>
+
+      <div class="dashboard-split">
+        <div class="card">
+          <div class="card-header">
+            <h2>12×10 Smart-Home Floor Plan</h2>
+            <span class="chip" id="floorplan-subtitle">Live Simulator</span>
+          </div>
+          <div id="floorplan-container" class="floorplan-wrap"></div>
+          <div class="legend">
+            <span><i class="dot dot-wall"></i> Wall</span>
+            <span><i class="dot dot-obs"></i> Obstacle</span>
+            <span><i class="dot dot-haz"></i> Hazard</span>
+            <span><i class="dot dot-bot"></i> Patrol Bot</span>
+            <span><i class="dot dot-dev"></i> Active Device</span>
+            <span><i class="dot dot-exit"></i> Exit</span>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2>Room Sensors</h2>
+              <span class="chip">7 Zones</span>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-sensors">
+                <thead>
+                  <tr>
+                    <th>Room</th>
+                    <th>Temp</th>
+                    <th>Lux</th>
+                    <th>Motion</th>
+                    <th>Gas</th>
+                    <th>Smoke</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Smart Devices (Safety-Gated)</h2>
+              <span class="chip" id="chip-device-count">0 devices</span>
+            </div>
+            <div class="table-wrap table-scroll">
+              <table id="tbl-devices">
+                <thead>
+                  <tr>
+                    <th>Device</th>
+                    <th>Room</th>
+                    <th>State</th>
+                    <th>Watts</th>
+                    <th>Risk</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ASSISTANT CHAT & SAFETY -->
+    <section id="tab-assistant" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Natural-Language Home Assistant</h2>
+          <span class="chip">Modules I–X + Safety Supervisor</span>
+        </div>
+        <div class="quick-prompts">
+          <button class="chip-btn" data-prompt="I'm going to bed, get the house ready and keep the bill low.">Scenario A: Good Night (low cost)</button>
+          <button class="chip-btn" data-prompt="Get to the kitchen fast, I think I smell gas.">Scenario B: Gas Leak Emergency</button>
+          <button class="chip-btn" data-prompt="Why is the heater off?">Scenario C: Why Query (FOL Proof)</button>
+          <button class="chip-btn" data-prompt="Schedule washing machine and EV charger tonight">Appliance CSP Schedule</button>
+          <button class="chip-btn" data-prompt="Move patrol robot to kitchen">A* Navigate Robot</button>
+          <button class="chip-btn" data-prompt="Unlock the front door">High-Risk: Unlock Door</button>
+          <button class="chip-btn" data-prompt="Disarm the smoke alarm">Safety Veto Test</button>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" placeholder="Ask HomeMind (e.g., 'Turn on kitchen light' or 'Is the kitchen safe?')..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+
+        <div id="chat-output" class="chat-output empty-state">
+          Send a command or click one of the scenario presets above to inspect HomeMind's cross-module reasoning trace and safety proof.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI LAB & 8-STEP DEMO -->
+    <section id="tab-ailab" class="tab-panel">
+      <div class="lab-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Modules II &amp; III — Search Comparison</h2>
+            <span class="chip">BFS · DFS · UCS · A*</span>
+          </div>
+          <div class="toolbar-group">
+            <select id="sel-search-mode" class="select">
+              <option value="navigation">Navigate Robot to Room</option>
+              <option value="evacuation">Emergency Evacuation (Nearest Exit)</option>
+            </select>
+            <select id="sel-search-room" class="select">
+              <option value="Kitchen">Kitchen</option>
+              <option value="Living Room">Living Room</option>
+              <option value="Bedroom 1">Bedroom 1</option>
+              <option value="Bedroom 2">Bedroom 2</option>
+              <option value="Bathroom">Bathroom</option>
+              <option value="Balcony/Garden">Balcony/Garden</option>
+            </select>
+            <button class="btn btn-primary" id="btn-run-search">Compare Algorithms</button>
+          </div>
+          <div id="search-results" class="lab-output">Click "Compare Algorithms" to benchmark BFS, DFS, UCS, and A* on the live floor plan.</div>
+          <div id="search-preview-map" class="floorplan-wrap"></div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2>Module IV &amp; Scenarios D / E</h2>
+              <span class="chip">CSP · Healthcare · RL</span>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-secondary" id="btn-run-csp">Run Appliance CSP</button>
+              <button class="btn btn-warn" id="btn-run-scen-d">Scenario D: Elderly Fall</button>
+              <button class="btn btn-secondary" id="btn-run-scen-e">Scenario E: Weekly Retrain</button>
+            </div>
+            <div id="module-extra-output" class="lab-output">Run an optimization or end-to-end scenario above to view outputs.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>8-Step Guided 5-Minute Viva Demo</h2>
+              <span class="chip">Section 16</span>
+            </div>
+            <div id="demo-buttons" class="demo-buttons"></div>
+            <div id="demo-output" class="lab-output">Select any step above to execute it live.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT & REASONING TRACES -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="dashboard-split">
+        <div class="card">
+          <div class="card-header">
+            <h2>Accountability &amp; Safety Audit Log</h2>
+            <span class="chip" id="chip-audit-count">0 entries</span>
+          </div>
+          <div class="table-wrap table-scroll-lg">
+            <table id="tbl-audit">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Trigger</th>
+                  <th>Device</th>
+                  <th>Action</th>
+                  <th>Verdict</th>
+                  <th>Status</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Recent Reasoning Traces</h2>
+            <span class="chip">Explainable AI</span>
+          </div>
+          <div id="traces-list" class="traces-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

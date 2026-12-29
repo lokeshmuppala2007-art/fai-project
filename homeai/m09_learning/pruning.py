@@ -17,7 +17,6 @@ from copy import deepcopy
 from typing import Any
 
 import numpy as np
-from scipy.stats import chi2
 
 from homeai.m09_learning.decision_tree import DTNode, DecisionTreeClassifier
 from homeai.m09_learning.evaluation import accuracy_score
@@ -60,6 +59,8 @@ def reduced_error_prune(
 
 def chi_square_prune(tree: DecisionTreeClassifier, alpha: float = 0.05) -> DecisionTreeClassifier:
     """Bottom-up Chi-Square significance pruning using stored node class counts."""
+    from scipy.stats import chi2
+
     pruned = deepcopy(tree)
     if pruned.root is None:
         return pruned

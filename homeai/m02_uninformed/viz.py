@@ -14,8 +14,6 @@ from __future__ import annotations
 
 from typing import Any
 
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import numpy as np
 
 from homeai.m02_uninformed.bfs import breadth_first_search
@@ -122,6 +120,8 @@ def render_grid_search_figure(
         "#f97316",  # 7 current
     ]
     from matplotlib.colors import ListedColormap
+    import matplotlib.patches as mpatches
+    import matplotlib.pyplot as plt
 
     cmap = ListedColormap(cmap_colors)
     fig, ax = plt.subplots(figsize=(6.4, 5.2))

@@ -29,10 +29,26 @@ HomeMind is an offline-capable, explainable smart-home intelligent agent whose e
    ```bash
    streamlit run homeai/ui/app.py
    ```
-7. **Explore the 10 Weekly Lab Notebooks** (`notebooks/week01_*.ipynb` .. `week10_*.ipynb`) in Jupyter or Google Colab.
+7. **Or run the Vercel-ready FastAPI + Web UI locally:**
+   ```bash
+   uvicorn api.index:app --reload --port 8000
+   ```
+8. **Explore the 10 Weekly Lab Notebooks** (`notebooks/week01_*.ipynb` .. `week10_*.ipynb`) in Jupyter or Google Colab.
+
+## Deploy to Vercel
+
+Vercel natively hosts the FastAPI serverless backend (`api/index.py`) and static frontend (`public/`), while `homeai/ui/app.py` remains available for local Streamlit runs:
+
+1. Import this GitHub repository in the **Vercel Dashboard**.
+2. Keep the default root directory (Vercel reads `pyproject.toml`, `vercel.json`, `api/index.py`, and `public/`).
+3. *(Optional)* Add Environment Variables in Vercel Project Settings (`HOMEMIND_LLM_PROVIDER=gemini` + `GOOGLE_API_KEY`, or `openai` + `OPENAI_API_KEY`). Offline deterministic mode requires zero keys.
+4. Click **Deploy**.
 
 ## Repository Map
 
+- `api/` — Vercel FastAPI entrypoint (`api/index.py`) with replayable serverless state across Modules I–X.
+- `public/` — Static HTML/CSS/JS interactive dashboard (`index.html`, `styles.css`, `app.js`) served from Vercel's CDN.
+- `vercel.json`, `.vercelignore`, `pyproject.toml` — Vercel routing and lean production runtime manifest.
 - `configs/` — YAML definitions for the 12x10 floor plan, 26 smart devices, TOU electricity tariffs, and household routines.
 - `homeai/core/` — `types.py`, `config.py`, `explanation.py`, `audit_log.py`, `agent_core.py`, and cross-module `orchestrator.py`.
 - `homeai/simulator/` — Gym-like `SmartHomeSimulator`, thermal/weather physics, stochastic occupants, noisy sensors, hazard events, and `DeviceAdapter`.

@@ -8,11 +8,10 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from langchain_core.tools import tool
-
 
 def build_homemind_tools(orchestrator: Any) -> list[Any]:
     """Bind LangChain @tool functions to a live Orchestrator or AgentCore instance."""
+    from langchain_core.tools import tool
 
     @tool
     def check_safety(device_id: str, action: str) -> dict[str, Any]:
